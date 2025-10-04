@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-lang="title">Go Ladies - Viajes seguros con conductoras</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for social media icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #f3f4f6;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 90%;
+        }
+
+        .message-box button {
+            margin-top: 1rem;
+            padding: 0.5rem 1.5rem;
+            background-color: #8B5CF6;
+            color: white;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .message-box button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1pfb8d689-f538-4e1d-8798-29471f496739px rgba(0, 0, 0, 0.06);
+        }
+
+        .autocomplete-list {
+            position: absolute;
+            z-index: 10;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .autocomplete-list div {
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .autocomplete-list div:hover {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+
+<body class="bg-white text-gray-800">
+
+    <!-- Message Box (Alert() replacement) -->
+    <div id="message-box" class="message-box">
+        <p id="message-text" class="text-xl font-semibold mb-4"></p>
+        <button onclick="document.getElementById('message-box').style.display='none'"
+            data-lang="alert-button">Aceptar</button>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white sticky top-0 z-50 shadow-md">
+        <nav class="container mx-auto px-4 py-4 flex items-center justify-between lg:justify-between">
+            <!-- Left-aligned links -->
+            <div class="flex items-center space-x-4">
+                <a href="#" class="text-xl md:text-2xl font-bold text-violet-700">Go Ladies</a>
+                <a href="#ride" class="hidden lg:block text-gray-700 hover:text-violet-600 font-semibold"
+                    data-lang="nav-ride">Viaja</a>
+                <a href="#drive" class="hidden lg:block text-gray-700 hover:text-violet-600 font-semibold"
+                    data-lang="nav-drive">Conduce</a>
+                <a href="#business" class="hidden lg:block text-gray-700 hover:text-violet-600 font-semibold"
+                    data-lang="nav-business">Negocios</a>
+                <div class="relative hidden lg:block">
+                    <button id="about-us-toggle"
+                        class="flex items-center space-x-1 text-gray-700 hover:text-violet-600 font-semibold transition-colors">
+                        <span data-lang="nav-about-us">Acerca de</span>
+                        <i id="about-us-icon"
+                            class="fas fa-chevron-down text-xs ml-1 transition-transform duration-300"></i>
+                    </button>
+                    <div id="about-us-menu"
+                        class="absolute z-50 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg hidden">
+                        <a href="#about-us" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            data-lang="about-us-about-us">Acerca de nosotros</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            data-lang="about-us-what-we-offer">Qué ofrecemos</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            data-lang="about-us-how-it-works">Cómo funciona</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            data-lang="about-us-press-room">Sala de prensa</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            data-lang="about-us-blog">Blog</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            data-lang="about-us-work-with-us">Trabaja con nosotros</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right-aligned links/buttons -->
+            <div class="flex items-center space-x-4">
+
+                <!-- Language Switch -->
+                <div class="relative hidden lg:block">
+                    <button id="language-toggle"
+                        class="px-4 py-2 rounded-full border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors">
+                        <span id="current-lang-text">ES</span> <i id="language-icon"
+                            class="fas fa-chevron-down text-xs ml-1 transition-transform duration-300"></i>
+                    </button>
+                    <div id="language-menu"
+                        class="absolute right-0 mt-2 w-28 bg-white border border-gray-200 rounded-lg shadow-lg hidden">
+                        <button class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            onclick="setLanguage('en')">English</button>
+                        <button class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            onclick="setLanguage('es')">Español</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hamburger Menu for Mobile -->
+            <button id="menu-toggle" class="lg:hidden p-2 text-gray-700">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </nav>
+        <!-- Mobile Nav Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white shadow-lg pb-4 px-4">
+            <a href="#ride" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                data-lang="nav-ride">Viaja</a>
+            <a href="#drive" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                data-lang="nav-drive">Conduce</a>
+            <a href="#business" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                data-lang="nav-business">Negocios</a>
+            <!-- Mobile Dropdown for About Us -->
+            <div class="relative">
+                <button id="mobile-about-us-toggle"
+                    class="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg flex justify-between items-center">
+                    <span data-lang="nav-about-us">Acerca de</span>
+                    <i class="fas fa-chevron-down text-xs ml-1 transition-transform duration-300"></i>
+                </button>
+                <div id="mobile-about-us-menu" class="hidden pl-4 pr-2 bg-gray-50 rounded-lg mt-1">
+                    <a href="#about-us" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg"
+                        data-lang="about-us-about-us">Acerca de nosotros</a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg"
+                        data-lang="about-us-what-we-offer">Qué ofrecemos</a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg"
+                        data-lang="about-us-how-it-works">Cómo funciona</a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg"
+                        data-lang="about-us-press-room">Sala de prensa</a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg"
+                        data-lang="about-us-blog">Blog</a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg"
+                        data-lang="about-us-work-with-us">Trabaja con nosotros</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section with Form (Color Modified) -->
+        <section id="ride" class="relative bg-white text-gray-800 py-16 md:py-24">
+            <div
+                class="container mx-auto px-4 relative z-10 flex flex-col-reverse lg:flex-row items-center justify-between lg:space-x-12">
+                <!-- Right Column: Image -->
+                <div class="lg:w-1/2 w-full mt-10 lg:mt-0 flex justify-center">
+                    <!-- Placeholder image matching the style of the user's reference -->
+                    <img src="https://placehold.co/600x400/4C1D95/D8B4FE?text=Go+Ladies+Viaje+Seguro"
+                        alt="Ilustración de una mujer viajando con Go Ladies"
+                        class="rounded-3xl shadow-xl border-4 border-white transform hover:scale-105 transition-transform duration-300">
+                </div>
+
+                <!-- Left Column: Title, Subtitle, and Form -->
+                <div class="lg:w-1/2 w-full text-left">
+                    <div class="text-sm font-semibold text-gray-600 mb-2 flex items-center space-x-2">
+                        <span><i class="fas fa-map-marker-alt text-violet-600"></i></span>
+                        <span data-lang="city">Lima, PE</span>
+                        <a href="#" class="underline text-violet-600 font-bold ml-1" data-lang="change-city">Cambiar
+                            ciudad</a>
+                    </div>
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-black leading-tight mb-4"
+                        data-lang="hero-title">
+                        Pide un viaje ahora o reserva para más tarde
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-600 font-semibold mb-10" data-lang="hero-subtitle">
+                        Añade los detalles de tu viaje, sube y dirígete a tu destino.
+                    </p>
+                    <!-- Hero Form -->
+                    <div class="bg-white p-6 md:p-10 rounded-3xl shadow-2xl max-w-2xl">
+                        <form id="trip-form" class="space-y-4">
+                            <div class="relative">
+                                <div class="relative">
+                                    <input type="text" id="ubicacion-partida" data-lang-placeholder="pickup-placeholder"
+                                        placeholder="Ingresa una ubicación de partida"
+                                        class="w-full pl-10 pr-5 py-3 rounded-xl bg-violet-50 border border-violet-200 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all autocomplete-input">
+                                    <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-violet-600"><i
+                                            class="fas fa-circle text-xs"></i></span>
+                                    <div id="autocomplete-partida" class="autocomplete-list"></div>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <div class="relative">
+                                    <input type="text" id="ubicacion-destino"
+                                        data-lang-placeholder="destination-placeholder" placeholder="Ingresa un destino"
+                                        class="w-full pl-10 pr-5 py-3 rounded-xl bg-violet-50 border border-violet-200 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all autocomplete-input">
+                                    <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-violet-600"><i
+                                            class="fas fa-square-full text-xs"></i></span>
+                                    <div id="autocomplete-destino" class="autocomplete-list"></div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4 pt-4">
+                                <button type="button" onclick="showFeedback(getTranslation('alert-trip-success'))"
+                                    class="w-full bg-black text-white font-semibold py-3 px-6 rounded-full shadow-lg hover:bg-gray-800 transition-transform duration-200 transform hover:scale-105"
+                                    data-lang="see-prices-button">
+                                    Ver precios
+                                </button>
+                                <button type="button" onclick="showFeedback(getTranslation('alert-schedule-later'))"
+                                    class="w-full bg-violet-50 text-violet-700 font-semibold py-3 px-6 rounded-full border border-violet-200 hover:bg-violet-100 transition-transform duration-200 transform hover:scale-105"
+                                    data-lang="schedule-later-button">
+                                    Reservar para más tarde
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+
+            </div>
+        </section>
+
+        <!-- New Metrics Section (Just below Hero) -->
+        <section id="metrics" class="bg-violet-50 py-16">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-3xl md:text-5xl font-extrabold text-black leading-tight mb-16 max-w-4xl mx-auto"
+                    data-lang="metrics-headline">
+                    Seguridad y Empoderamiento: Somos el servicio de taxi más seguro de Perú con conductoras mujeres,
+                    garantizando al 100% tu tranquilidad y la de tus seres queridos.
+                </h2>
+                <div class="grid grid-cols-3 gap-8">
+                    <!-- Metric 1: Women Trust -->
+                    <div class="p-4">
+                        <!-- MODIFIED HTML STRUCTURE: Removed '+' from HTML, added a space after the count -->
+                        <div class="text-4xl md:text-6xl font-extrabold text-black mb-2"
+                            data-lang="metrics-women-trust-count">200K</div>
+                        <!-- MODIFIED HTML STRUCTURE: Added '+' at the start of the description -->
+                        <p class="text-lg md:text-xl font-semibold text-gray-700" data-lang="metrics-women-trust">+
+                            mujeres peruanas confían en nosotras</p>
+                    </div>
+                    <!-- Metric 2: Completed Trips -->
+                    <div class="p-4">
+                        <div class="text-4xl md:text-6xl font-extrabold text-black mb-2"
+                            data-lang="metrics-completed-trips-count">5K</div>
+                        <p class="text-lg md:text-xl font-semibold text-gray-700" data-lang="metrics-completed-trips">+
+                            viajes completados</p>
+                    </div>
+                    <!-- Metric 3: Districts (with expansion note) -->
+                    <div class="p-4">
+                        <div class="text-4xl md:text-6xl font-extrabold text-black mb-2"
+                            data-lang="metrics-districts-count">43</div>
+                        <p class="text-lg md:text-xl font-semibold text-gray-700" data-lang="metrics-districts">
+                            distritos de Lima</p>
+                        <span
+                            class="inline-block mt-2 bg-violet-200 text-violet-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider"
+                            data-lang="metrics-expansion">
+                            Próximamente Provincia
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- News Section (NEW) -->
+        <section id="news" class="bg-white py-20">
+            <div class="container mx-auto px-4">
+                <div class="max-w-6xl mx-auto">
+                    <!-- Title and Heading -->
+                    <span
+                        class="inline-block bg-black text-white text-xs font-bold px-3 py-1 rounded-full uppercase mb-4"
+                        data-lang="news-tag">Noticias</span>
+                    <h2 class="text-4xl md:text-6xl font-extrabold text-black leading-tight mb-12"
+                        data-lang="news-headline">
+                        Ahora en Go Ladies
+                    </h2>
+
+                    <!-- News Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <!-- Main Card (Large image and text) -->
+                        <div class="col-span-1">
+                            <a href="#" class="block group">
+                                <img src="https://placehold.co/800x550/D8B4FE/4C1D95?text=Go+Ladies+Safety+Campaign"
+                                    alt="Conductora de Go Ladies sonriendo en un evento"
+                                    class="w-full h-auto rounded-xl mb-4 group-hover:opacity-90 transition-opacity duration-300">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <span
+                                        class="inline-block bg-violet-100 text-violet-700 text-xs font-bold px-3 py-1 rounded-full"
+                                        data-lang="news-tag-main">Impacto Social</span>
+                                    <span class="text-xs text-gray-500" data-lang="news-date-main">01 de Agosto</span>
+                                </div>
+                                <h3 class="text-xl md:text-2xl font-bold text-gray-800 leading-snug group-hover:text-violet-600 transition-colors duration-300"
+                                    data-lang="news-title-main">
+                                    Go Ladies celebra el hito de 150K mujeres peruanas transportadas con seguridad y
+                                    lanza campaña de empoderamiento.
+                                </h3>
+                            </a>
+                        </div>
+
+                        <!-- Side Cards (Smaller, three cards stacked) -->
+                        <div class="col-span-1 space-y-6">
+                            <!-- Side Card 1 -->
+                            <a href="#" class="block group flex space-x-4">
+                                <div class="flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden">
+                                    <img src="https://placehold.co/96x96/D1E1FF/333333?text=Security"
+                                        alt="Icono de seguridad" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-3 mb-1">
+                                        <span
+                                            class="inline-block bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full"
+                                            data-lang="news-tag-side1">Seguridad</span>
+                                        <span class="text-xs text-gray-500" data-lang="news-date-side1">23 de
+                                            Julio</span>
+                                    </div>
+                                    <p class="font-semibold text-gray-800 leading-snug group-hover:text-violet-600 transition-colors duration-300"
+                                        data-lang="news-title-side1">
+                                        Go Ladies integra verificación biométrica para conductoras, reforzando la
+                                        seguridad de cada viaje.
+                                    </p>
+                                </div>
+                            </a>
+
+                            <!-- Side Card 2 -->
+                            <a href="#" class="block group flex space-x-4">
+                                <div class="flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden">
+                                    <img src="https://placehold.co/96x96/FFD1D1/333333?text=Expansion"
+                                        alt="Icono de expansión" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-3 mb-1">
+                                        <span
+                                            class="inline-block bg-yellow-100 text-yellow-700 text-xs font-bold px-3 py-1 rounded-full"
+                                            data-lang="news-tag-side2">Expansión</span>
+                                        <span class="text-xs text-gray-500" data-lang="news-date-side2">11 de
+                                            Julio</span>
+                                    </div>
+                                    <p class="font-semibold text-gray-800 leading-snug group-hover:text-violet-600 transition-colors duration-300"
+                                        data-lang="news-title-side2">
+                                        Go Ladies anuncia su llegada a Cusco, marcando su primera incursión fuera de
+                                        Lima.
+                                    </p>
+                                </div>
+                            </a>
+
+                            <!-- Side Card 3 -->
+                            <a href="#" class="block group flex space-x-4">
+                                <div class="flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden">
+                                    <img src="https://placehold.co/96x96/D1FFD1/333333?text=Community"
+                                        alt="Icono de comunidad" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-3 mb-1">
+                                        <span
+                                            class="inline-block bg-violet-100 text-violet-700 text-xs font-bold px-3 py-1 rounded-full"
+                                            data-lang="news-tag-side3">Comunidad</span>
+                                        <span class="text-xs text-gray-500" data-lang="news-date-side3">09 de
+                                            Junio</span>
+                                    </div>
+                                    <p class="font-semibold text-gray-800 leading-snug group-hover:text-violet-600 transition-colors duration-300"
+                                        data-lang="news-title-side3">
+                                        Alianza con el Ministerio de la Mujer para programa de capacitación de nuevas
+                                        conductoras.
+                                    </p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Services" Section -->
+        <section id="services" class="container mx-auto px-4 py-20">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-center text-gray-800 mb-12" data-lang="services-title">
+                Descubre nuestros servicios adicionales
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1: Ride Reservation -->
+                <div
+                    class="bg-white p-8 rounded-2xl shadow-lg border border-gray-200 flex flex-col items-center text-center hover:shadow-2xl transition-shadow duration-300">
+                    <i class="fas fa-calendar-alt text-5xl text-violet-500 mb-6"></i>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2" data-lang="card-reservation-title">Reserva de
+                        viajes</h3>
+                    <p class="text-gray-600 mb-6" data-lang="card-reservation-text">
+                        Planifica tus viajes con antelación y asegura un vehículo cuando lo necesites.
+                    </p>
+                    <button
+                        class="bg-violet-600 text-white font-semibold py-2 px-6 rounded-full shadow-md hover:bg-violet-700 transition-transform duration-200 transform hover:scale-105"
+                        data-lang="card-details-button">
+                        Detalles
+                    </button>
+                </div>
+                <!-- Card 2: Deliveries -->
+                <div
+                    class="bg-white p-8 rounded-2xl shadow-lg border border-gray-200 flex flex-col items-center text-center hover:shadow-2xl transition-shadow duration-300">
+                    <i class="fas fa-box-open text-5xl text-violet-500 mb-6"></i>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2" data-lang="card-deliveries-title">Entregas</h3>
+                    <p class="text-gray-600 mb-6" data-lang="card-deliveries-text">
+                        Envía paquetes de forma segura y rápida con nuestras conductoras de confianza.
+                    </p>
+                    <button
+                        class="bg-violet-600 text-white font-semibold py-2 px-6 rounded-full shadow-md hover:bg-violet-700 transition-transform duration-200 transform hover:scale-105"
+                        data-lang="card-details-button">
+                        Detalles
+                    </button>
+                </div>
+                <!-- Card 3: Rides -->
+                <div
+                    class="bg-white p-8 rounded-2xl shadow-lg border border-gray-200 flex flex-col items-center text-center hover:shadow-2xl transition-shadow duration-300">
+                    <i class="fas fa-car-side text-5xl text-violet-500 mb-6"></i>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2" data-lang="card-rides-title">Viajes</h3>
+                    <p class="text-gray-600 mb-6" data-lang="card-rides-text">
+                        El servicio principal de Go Ladies para moverte por la ciudad con total seguridad.
+                    </p>
+                    <button
+                        class="bg-violet-600 text-white font-semibold py-2 px-6 rounded-full shadow-md hover:bg-violet-700 transition-transform duration-200 transform hover:scale-105"
+                        data-lang="card-details-button">
+                        Detalles
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Schedule for later" Section (Color Modified) -->
+        <section id="reservations" class="bg-gray-100 py-20">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-12 text-center"
+                    data-lang="schedule-title">
+                    Reserva para más tarde
+                </h2>
+                <div
+                    class="bg-white p-8 rounded-3xl shadow-xl flex flex-col lg:flex-row items-center justify-between space-y-8 lg:space-y-0 lg:space-x-12">
+                    <!-- Reservation Form and Image Container -->
+                    <div class="lg:w-1/2 w-full bg-violet-50 p-6 md:p-8 rounded-2xl relative overflow-hidden">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4" data-lang="schedule-subtitle">Viaja bien con
+                            Go Ladies Reserve</h3>
+                        <p class="text-gray-700 font-semibold mb-6" data-lang="schedule-choose-date">Elige la fecha y
+                            hora</p>
+                        <form id="schedule-form" class="space-y-4 relative z-10">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label for="date" class="block text-gray-700 font-medium mb-2"
+                                        data-lang="schedule-date">Fecha</label>
+                                    <input type="date" id="date"
+                                        class="w-full px-4 py-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all bg-white">
+                                </div>
+                                <div>
+                                    <label for="time" class="block text-gray-700 font-medium mb-2"
+                                        data-lang="schedule-time">Hora</label>
+                                    <input type="time" id="time"
+                                        class="w-full px-4 py-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all bg-white">
+                                </div>
+                            </div>
+                            <button type="button" onclick="showFeedback(getTranslation('alert-schedule-success'))"
+                                class="w-full bg-black text-white font-semibold py-3 rounded-xl shadow-lg hover:bg-gray-800 transition-transform duration-200 transform hover:scale-105 mt-6"
+                                data-lang="schedule-next-button">
+                                Siguiente
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Advantages Section (Color Modified) -->
+                    <div class="lg:w-1/2 w-full lg:pl-12">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6" data-lang="advantages-title">Ventajas</h3>
+                        <ul class="space-y-6 text-gray-700">
+                            <li class="flex items-start space-x-4">
+                                <span class="text-2xl text-violet-600 mt-1"><i class="fas fa-calendar-alt"></i></span>
+                                <div>
+                                    <span class="font-semibold" data-lang="advantage-exact-time-title">Elige la hora
+                                        exacta del viaje</span>
+                                    <p class="text-gray-500 text-sm" data-lang="advantage-exact-time-text">hasta con 90
+                                        días de antelación.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-4">
+                                <span class="text-2xl text-violet-600 mt-1"><i class="fas fa-clock"></i></span>
+                                <div>
+                                    <span class="font-semibold" data-lang="advantage-waiting-time-title">Tiempo de
+                                        espera adicional</span>
+                                    <p class="text-gray-500 text-sm" data-lang="advantage-waiting-time-text">incluido
+                                        para cumplir con tu viaje.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-4">
+                                <span class="text-2xl text-violet-600 mt-1"><i class="fas fa-ban"></i></span>
+                                <div>
+                                    <span class="font-semibold" data-lang="advantage-cancel-title">Cancela sin
+                                        cargo</span>
+                                    <p class="text-gray-500 text-sm" data-lang="advantage-cancel-text">hasta con 60
+                                        minutos de antelación.</p>
+                                </div>
+                            </li>
+                        </ul>
+                        <a href="#" class="block mt-8 text-violet-600 font-semibold hover:underline"
+                            data-lang="see-terms">
+                            Ver términos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Ride your way" Section -->
+        <section id="ride-your-way" class="bg-white py-20">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-12 text-center" data-lang="app-title">
+                    Haz más en la aplicación
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Column 1: Ride options -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-full h-auto rounded-3xl overflow-hidden mb-6">
+                            <img src="https://placehold.co/600x400/D1E1FF/333333?text=Ride+options"
+                                alt="Illustration of ride options" class="w-full h-full object-cover">
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2" data-lang="options-title">Opciones de viaje
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4" data-lang="options-text">
+                            No importa dónde estés o a dónde vayas, con la app de Go Ladies tendrás varias alternativas
+                            para viajar.
+                        </p>
+                        <button
+                            class="bg-black text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-gray-800 transition-transform duration-200 transform hover:scale-105"
+                            data-lang="options-button">
+                            Encuentra opciones de viaje
+                        </button>
+                    </div>
+
+                    <!-- Column 2: Airports -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-full h-auto rounded-3xl overflow-hidden mb-6">
+                            <img src="https://placehold.co/600x400/FFD1D1/333333?text=Over+700+airports"
+                                alt="Illustration of airports" class="w-full h-full object-cover">
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2" data-lang="airports-title">Más de 700
+                            aeropuertos</h3>
+                        <p class="text-gray-600 text-sm mb-4" data-lang="airports-text">
+                            Puedes pedir un viaje desde o hacia la mayoría de los principales aeropuertos. Programa un
+                            viaje para coger tu vuelo y tener una cosa menos de la que preocuparte.
+                        </p>
+                        <button
+                            class="bg-black text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-gray-800 transition-transform duration-200 transform hover:scale-105"
+                            data-lang="airports-button">
+                            Encuentra aeropuertos
+                        </button>
+                    </div>
+
+                    <!-- Column 3: Cities -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-full h-auto rounded-3xl overflow-hidden mb-6">
+                            <img src="https://placehold.co/600x400/D1FFD1/333333?text=Over+15,000+cities"
+                                alt="Illustration of cities" class="w-full h-full object-cover">
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2" data-lang="cities-title">Más de 15,000 ciudades
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4" data-lang="cities-text">
+                            La app está disponible en miles de ciudades en todo el mundo, por lo que puedes pedir un
+                            viaje incluso cuando estás lejos de casa.
+                        </p>
+                        <button
+                            class="bg-black text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-gray-800 transition-transform duration-200 transform hover:scale-105"
+                            data-lang="cities-button">
+                            Encuentra ciudades
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Looking for business solutions?" Section (Color Modified) -->
+        <section id="business" class="bg-violet-900 text-white py-20">
+            <div
+                class="container mx-auto px-4 flex flex-col lg:flex-row items-center lg:items-start space-y-8 lg:space-y-0 lg:space-x-12">
+                <!-- Text Content on the left -->
+                <div class="lg:w-1/2 text-center lg:text-left">
+                    <h2 class="text-3xl md:text-4xl font-extrabold mb-4" data-lang="business-title">
+                        ¿Buscas soluciones empresariales?
+                    </h2>
+                    <p class="text-gray-300 text-lg mb-8 max-w-xl mx-auto lg:mx-0" data-lang="business-text">
+                        Obtén información sobre cómo las empresas utilizan Go Ladies para sus necesidades de transporte
+                        y logística.
+                    </p>
+                    <ul class="text-lg space-y-4 mb-8 text-gray-300">
+                        <li><a href="#" class="hover:underline" data-lang="business-trips">Viajes de negocios</a></li>
+                        <li><a href="#" class="hover:underline" data-lang="business-courtesy">Viajes de cortesía</a>
+                        </li>
+                        <li><a href="#" class="hover:underline" data-lang="business-meals">Programas de comidas</a></li>
+                        <li><a href="#" class="hover:underline" data-lang="business-delivery">Entrega de artículos</a>
+                        </li>
+                    </ul>
+                    <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+                        <button
+                            class="bg-white text-gray-800 font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-gray-200 transition-transform duration-200 transform hover:scale-105"
+                            data-lang="business-get-started">
+                            Empezar
+                        </button>
+                        <a href="#"
+                            class="text-white font-semibold py-3 px-8 rounded-full border border-gray-400 hover:bg-violet-700 transition-colors"
+                            data-lang="business-learn-solutions">
+                            Conoce nuestras soluciones
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Image on the right -->
+                <div class="lg:w-1/2 w-full flex justify-center lg:justify-end">
+                    <img src="https://placehold.co/600x400/1f2937/d1d5db?text=Go+Ladies+Business"
+                        alt="Go Ladies Business Solutions" class="rounded-xl shadow-2xl">
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq" class="container mx-auto px-4 py-20">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-center text-gray-800 mb-12" data-lang="faq-title">
+                Preguntas frecuentes
+            </h2>
+            <div class="max-w-3xl mx-auto space-y-4">
+                <!-- FAQ Item 1 -->
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <button
+                        class="w-full text-left p-6 font-semibold text-lg text-gray-800 flex justify-between items-center toggle-faq">
+                        <span data-lang="faq-q1">¿Puedo pedir un viaje para recoger a mis amigos en diferentes
+                            lugares?</span>
+                        <i class="fas fa-chevron-down transform transition-transform duration-300"></i>
+                    </button>
+                    <div class="p-6 pt-0 text-gray-600 hidden faq-content">
+                        <p data-lang="faq-a1">Sí. Programa un viaje en grupo en la app de Go Ladies, invita a tus amigos
+                            y lleguen juntos a su destino.</p>
+                        <a href="#" class="block mt-4 text-violet-600 font-semibold hover:underline"
+                            data-lang="faq-more-info">Obtener más información</a>
+                    </div>
+                </div>
+                <!-- FAQ Item 2 -->
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <button
+                        class="w-full text-left p-6 font-semibold text-lg text-gray-800 flex justify-between items-center toggle-faq">
+                        <span data-lang="faq-q2">¿Puedo pedir un taxi en la app de Go Ladies?</span>
+                        <i class="fas fa-chevron-down transform transition-transform duration-300"></i>
+                    </button>
+                    <div class="p-6 pt-0 text-gray-600 hidden faq-content">
+                        <p data-lang="faq-a2">La app de Go Ladies te permite conseguir un taxi cercano en las ciudades
+                            donde Go Ladies está disponible. No hace falta que busques una parada de taxis, que pidas
+                            uno en la calle, ni siquiera que llames a la empresa local. En su lugar, puedes utilizar la
+                            app de Go Ladies para pedir un taxi de forma rápida y sencilla.</p>
+                        <a href="#" class="block mt-4 text-violet-600 font-semibold hover:underline"
+                            data-lang="faq-more-info-taxi">Más información sobre cómo pedir un taxi</a>
+                    </div>
+                </div>
+                <!-- FAQ Item 3 -->
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <button
+                        class="w-full text-left p-6 font-semibold text-lg text-gray-800 flex justify-between items-center toggle-faq">
+                        <span data-lang="faq-q3">¿Hay una opción de viaje con la app de Go Ladies para más de 4
+                            personas?</span>
+                        <i class="fas fa-chevron-down transform transition-transform duration-300"></i>
+                    </button>
+                    <div class="p-6 pt-0 text-gray-600 hidden faq-content">
+                        <p data-lang="faq-a3">Pide un Go Ladies XL para que la conductora te recoja en una van o SUV con
+                            una capacidad máxima para 6 personas a una tarifa asequible. Es la opción perfecta para un
+                            viaje familiar o para un viaje al aeropuerto.</p>
+                        <a href="#" class="block mt-4 text-violet-600 font-semibold hover:underline"
+                            data-lang="faq-more-info-xl">Más información sobre Go Ladies XL</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Do more in the app" Section -->
+        <section id="drive" class="bg-gray-100 py-20">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-12 text-center"
+                    data-lang="app-more-title">
+                    Haz más en la app
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    <!-- Download the app -->
+                    <a href="#"
+                        class="bg-white rounded-2xl p-6 flex items-center justify-between shadow-lg hover:shadow-xl transition-shadow duration-300">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center">
+                                <img src="https://placehold.co/64x64/d1d5db/374151?text=QR" alt="QR Code"
+                                    class="w-12 h-12">
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-800" data-lang="app-download-title">Descarga la
+                                    app de Go Ladies</h3>
+                                <p class="text-gray-500 text-sm" data-lang="app-download-text">Escanea para descargar
+                                </p>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-500 text-xl"></i>
+                    </a>
+                    <!-- Sign up to make trips -->
+                    <a href="#"
+                        class="bg-white rounded-2xl p-6 flex items-center justify-between shadow-lg hover:shadow-xl transition-shadow duration-300">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center">
+                                <img src="https://placehold.co/64x64/d1d5db/374151?text=LOGO" alt="Go Ladies Logo"
+                                    class="w-12 h-12">
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-800" data-lang="app-signup-title">Regístrate para
+                                    conducir</h3>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-500 text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about-us" class="container mx-auto px-4 py-20">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-center text-gray-800 mb-12" data-lang="about-us-title">
+                Acerca de nosotros
+            </h2>
+            <div class="max-w-4xl mx-auto space-y-8 text-gray-600 text-lg">
+                <p data-lang="about-us-p1">
+                    En Go Ladies, nuestra misión es transformar la experiencia de transporte en Perú, creando un espacio
+                    de seguridad y confianza para las mujeres. Creemos que cada viaje debe ser una experiencia tranquila
+                    y empoderadora, tanto para las pasajeras como para nuestras conductoras.
+                </p>
+                <h3 class="font-bold text-gray-800" data-lang="about-us-mission-title">Misión</h3>
+                <p data-lang="about-us-mission-p">
+                    Nuestra misión es ofrecer un servicio de taxi seguro y de alta calidad, operado exclusivamente por
+                    mujeres, para mujeres. Queremos ser la primera opción de transporte para quienes valoran la
+                    seguridad y el respeto, mientras creamos oportunidades económicas significativas para nuestras
+                    conductoras.
+                </p>
+                <h3 class="font-bold text-gray-800" data-lang="about-us-vision-title">Visión</h3>
+                <p data-lang="about-us-vision-p">
+                    Ser líderes en la industria del transporte, expandiendo nuestro modelo de seguridad y empoderamiento
+                    a todas las ciudades del país y, eventualmente, de la región. Buscamos ser un referente de cómo un
+                    servicio puede ser exitoso a la vez que promueve la inclusión y el bienestar social.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (Color Modified) -->
+    <footer class="bg-violet-900 text-white py-12">
+        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-12">
+            <!-- Main Brand and Help Link -->
+            <div class="col-span-1 md:col-span-4 lg:col-span-1">
+                <h3 class="text-3xl font-bold mb-2">Go Ladies</h3>
+                <a href="#" class="text-gray-400 text-sm hover:text-violet-400 transition-colors"
+                    data-lang="help-center">Visita el Centro de Ayuda</a>
+            </div>
+
+            <!-- Columns of Links -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 col-span-1 md:col-span-3">
+                <!-- Column 1 -->
+                <div>
+                    <h4 class="font-semibold text-gray-300 mb-4" data-lang="footer-company-title">Compañía</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#about-us" class="hover:text-violet-400 transition-colors"
+                                data-lang="about-us-about-us">Acerca de nosotros</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="about-us-what-we-offer">Qué ofrecemos</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="about-us-press-room">Sala de prensa</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="about-us-blog">Blog</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="about-us-work-with-us">Trabaja con nosotros</a></li>
+                    </ul>
+                </div>
+                <!-- Column 2 -->
+                <div>
+                    <h4 class="font-semibold text-gray-300 mb-4" data-lang="footer-services-title">Servicios</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#ride" class="hover:text-violet-400 transition-colors"
+                                data-lang="nav-ride">Viaja</a></li>
+                        <li><a href="#drive" class="hover:text-violet-400 transition-colors"
+                                data-lang="nav-drive">Conduce</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="card-deliveries-title">Entregas</a></li>
+                    </ul>
+                </div>
+                <!-- Column 3 -->
+                <div>
+                    <h4 class="font-semibold text-gray-300 mb-4" data-lang="footer-citizenship-title">Ciudadanía Global
+                    </h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="footer-safety">Seguridad</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="footer-sustainability">Sostenibilidad</a></li>
+                    </ul>
+                </div>
+                <!-- Column 4 -->
+                <div>
+                    <h4 class="font-semibold text-gray-300 mb-4" data-lang="footer-trips-title">Viajes</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="footer-reserve">Reserva</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="airports-title">Aeropuertos</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition-colors"
+                                data-lang="cities-title">Ciudades</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="container mx-auto px-4 mt-12 pt-8 border-t border-gray-700 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0 text-sm text-gray-400">
+            <!-- Social and App Links -->
+            <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8 items-center w-full md:w-auto">
+                <!-- Social Icons -->
+                <div class="flex space-x-6 text-2xl">
+                    <a href="#" class="hover:text-violet-400 transition-colors"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="hover:text-violet-400 transition-colors"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="hover:text-violet-400 transition-colors"><i class="fab fa-youtube"></i></a>
+                    <a href="#" class="hover:text-violet-400 transition-colors"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="hover:text-violet-400 transition-colors"><i class="fab fa-instagram"></i></a>
+                </div>
+                <!-- App Download Buttons -->
+                <div class="flex space-x-4">
+                    <a href="https://play.google.com/store" target="_blank"
+                        class="flex items-center space-x-2 bg-gray-800 rounded-lg px-4 py-2 hover:bg-gray-700 transition-colors">
+                        <i class="fab fa-google-play text-xl"></i>
+                        <span class="text-xs" data-lang="google-play-text">OBTENLO EN <br> <span
+                                class="text-sm font-semibold">Google Play</span></span>
+                    </a>
+                    <a href="https://www.apple.com/app-store/" target="_blank"
+                        class="flex items-center space-x-2 bg-gray-800 rounded-lg px-4 py-2 hover:bg-gray-700 transition-colors">
+                        <i class="fab fa-apple text-xl"></i>
+                        <span class="text-xs" data-lang="app-store-text">Descárgalo en la <br> <span
+                                class="text-sm font-semibold">App Store</span></span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Language and Location Info -->
+            <div
+                class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-6 items-center w-full md:w-auto mt-4 md:mt-0">
+                <span class="flex items-center space-x-2">
+                    <i class="fas fa-globe"></i>
+                    <span data-lang="footer-language">Español (Internacional)</span>
+                </span>
+                <span class="flex items-center space-x-2">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span data-lang="city">Lima</span>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Data de traducciones
+        const translations = {
+            'es': {
+                'title': 'Go Ladies - Viajes seguros con conductoras',
+                'alert-button': 'Aceptar',
+                'nav-ride': 'Viaja',
+                'nav-drive': 'Conduce',
+                'nav-business': 'Negocios',
+                'nav-about-us': 'Acerca de',
+                'about-us-about-us': 'Acerca de nosotros',
+                'about-us-what-we-offer': 'Qué ofrecemos',
+                'about-us-how-it-works': 'Cómo funciona',
+                'about-us-press-room': 'Sala de prensa',
+                'about-us-blog': 'Blog',
+                'about-us-work-with-us': 'Trabaja con nosotros',
+                'city': 'Lima, PE',
+                'change-city': 'Cambiar ciudad',
+                'hero-title': 'Pide un viaje ahora o reserva para más tarde',
+                'hero-subtitle': 'Añade los detalles de tu viaje, sube y dirígete a tu destino.',
+                'pickup-placeholder': 'Ingresa una ubicación de partida',
+                'destination-placeholder': 'Ingresa un destino',
+                'see-prices-button': 'Ver precios',
+                'schedule-later-button': 'Reservar para más tarde',
+                'metrics-headline': 'Seguridad y Empoderamiento: Somos el servicio de taxi más seguro de Perú con conductoras mujeres, garantizando al 100% tu tranquilidad y la de tus seres queridos.',
+                'metrics-districts': 'distritos de Lima',
+                'metrics-completed-trips': 'viajes completados', // MODIFICADO
+                'metrics-women-trust': '+ mujeres peruanas confían en nosotras', // MODIFICADO
+                'metrics-expansion': 'Próximamente Provincia',
+                'metrics-women-trust-count': '200K', // MODIFICADO (sin '+')
+                'metrics-completed-trips-count': '5K', // MODIFICADO (sin '+')
+                'metrics-districts-count': '43',
+                'news-tag': 'Noticias',
+                'news-headline': 'Ahora en Go Ladies',
+                'news-tag-main': 'Impacto Social',
+                'news-date-main': '01 de Agosto',
+                'news-title-main': 'Go Ladies celebra el hito de 150K mujeres peruanas transportadas con seguridad y lanza campaña de empoderamiento.',
+                'news-tag-side1': 'Seguridad',
+                'news-date-side1': '23 de Julio',
+                'news-title-side1': 'Go Ladies integra verificación biométrica para conductoras, reforzando la seguridad de cada viaje.',
+                'news-tag-side2': 'Expansión',
+                'news-date-side2': '11 de Julio',
+                'news-title-side2': 'Go Ladies anuncia su llegada a Cusco, marcando su primera incursión fuera de Lima.',
+                'news-tag-side3': 'Comunidad',
+                'news-date-side3': '09 de Junio',
+                'news-title-side3': 'Alianza con el Ministerio de la Mujer para programa de capacitación de nuevas conductoras.',
+                'services-title': 'Descubre nuestros servicios adicionales',
+                'card-reservation-title': 'Reserva de viajes',
+                'card-reservation-text': 'Planifica tus viajes con antelación y asegura un vehículo cuando lo necesites.',
+                'card-deliveries-title': 'Entregas',
+                'card-deliveries-text': 'Envía paquetes de forma segura y rápida con nuestras conductoras de confianza.',
+                'card-rides-title': 'Viajes',
+                'card-rides-text': 'El servicio principal de Go Ladies para moverte por la ciudad con total seguridad.',
+                'card-details-button': 'Detalles',
+                'schedule-title': 'Reserva para más tarde',
+                'schedule-subtitle': 'Viaja bien con Go Ladies Reserve',
+                'schedule-choose-date': 'Elige la fecha y hora',
+                'schedule-date': 'Fecha',
+                'schedule-time': 'Hora',
+                'schedule-next-button': 'Siguiente',
+                'advantages-title': 'Ventajas',
+                'advantage-exact-time-title': 'Elige la hora exacta del viaje',
+                'advantage-exact-time-text': 'hasta con 90 días de antelación.',
+                'advantage-waiting-time-title': 'Tiempo de espera adicional',
+                'advantage-waiting-time-text': 'incluido para cumplir con tu viaje.',
+                'advantage-cancel-title': 'Cancela sin cargo',
+                'advantage-cancel-text': 'hasta con 60 minutos de antelación.',
+                'see-terms': 'Ver términos',
+                'app-title': 'Haz más en la aplicación',
+                'options-title': 'Opciones de viaje',
+                'options-text': 'No importa dónde estés o a dónde vayas, con la app de Go Ladies tendrás varias alternativas para viajar.',
+                'options-button': 'Encuentra opciones de viaje',
+                'airports-title': 'Más de 700 aeropuertos',
+                'airports-text': 'Puedes pedir un viaje desde o hacia la mayoría de los principales aeropuertos. Programa un viaje para coger tu vuelo y tener una cosa menos de la que preocuparte.',
+                'airports-button': 'Encuentra aeropuertos',
+                'cities-title': 'Más de 15,000 ciudades',
+                'cities-text': 'La app está disponible en miles de ciudades en todo el mundo, por lo que puedes pedir un viaje incluso cuando estás lejos de casa.',
+                'cities-button': 'Encuentra ciudades',
+                'business-title': '¿Buscas soluciones empresariales?',
+                'business-text': 'Obtén información sobre cómo las empresas utilizan Go Ladies para sus necesidades de transporte y logística.',
+                'business-trips': 'Viajes de negocios',
+                'business-courtesy': 'Viajes de cortesía',
+                'business-meals': 'Programas de comidas',
+                'business-delivery': 'Entrega de artículos',
+                'business-get-started': 'Empezar',
+                'business-learn-solutions': 'Conoce nuestras soluciones',
+                'faq-title': 'Preguntas frecuentes',
+                'faq-q1': '¿Puedo pedir un viaje para recoger a mis amigos en diferentes lugares?',
+                'faq-a1': 'Sí. Programa un viaje en grupo en la app de Go Ladies, invita a tus amigos y lleguen juntos a su destino.',
+                'faq-more-info': 'Obtener más información',
+                'faq-q2': '¿Puedo pedir un taxi en la app de Go Ladies?',
+                'faq-a2': 'La app de Go Ladies te permite conseguir un taxi cercano en las ciudades donde Go Ladies está disponible. No hace falta que busques una parada de taxis, que pidas uno en la calle, ni siquiera que llames a la empresa local. En su lugar, puedes utilizar la app de Go Ladies para pedir un taxi de forma rápida y sencilla.',
+                'faq-more-info-taxi': 'Más información sobre cómo pedir un taxi',
+                'faq-q3': '¿Hay una opción de viaje con la app de Go Ladies para más de 4 personas?',
+                'faq-a3': 'Pide un Go Ladies XL para que la conductora te recoja en una van o SUV con una capacidad máxima para 6 personas a una tarifa asequible. Es la opción perfecta para un viaje familiar o para un viaje al aeropuerto.',
+                'faq-more-info-xl': 'Más información sobre Go Ladies XL',
+                'app-more-title': 'Haz más en la app',
+                'app-download-title': 'Descarga la app de Go Ladies',
+                'app-download-text': 'Escanea para descargar',
+                'app-signup-title': 'Regístrate para conducir',
+                'about-us-title': 'Acerca de nosotros',
+                'about-us-p1': 'En Go Ladies, nuestra misión es transformar la experiencia de transporte en Perú, creando un espacio de seguridad y confianza para las mujeres. Creemos que cada viaje debe ser una experiencia tranquila y empoderadora, tanto para las pasajeras como para nuestras conductoras.',
+                'about-us-mission-title': 'Misión',
+                'about-us-mission-p': 'Nuestra misión es ofrecer un servicio de taxi seguro y de alta calidad, operado exclusivamente por mujeres, para mujeres. Queremos ser la primera opción de transporte para quienes valoran la seguridad y el respeto, mientras creamos oportunidades económicas significativas para nuestras conductoras.',
+                'about-us-vision-title': 'Visión',
+                'about-us-vision-p': 'Ser líderes en la industria del transporte, expandiendo nuestro modelo de seguridad y empoderamiento a todas las ciudades del país y, eventualmente, de la región. Buscamos ser un referente de cómo un servicio puede ser exitoso a la vez que promueve la inclusión y el bienestar social.',
+                'help-center': 'Visita el Centro de Ayuda',
+                'footer-company-title': 'Compañía',
+                'footer-services-title': 'Servicios',
+                'footer-citizenship-title': 'Ciudadanía Global',
+                'footer-safety': 'Seguridad',
+                'footer-sostenibility': 'Sostenibilidad',
+                'footer-trips-title': 'Viajes',
+                'footer-reserve': 'Reserva',
+                'google-play-text': 'OBTENLO EN <br> <span class="text-sm font-semibold">Google Play</span>',
+                'app-store-text': 'Descárgalo en la <br> <span class="text-sm font-semibold">App Store</span>',
+                'footer-language': 'Español (Internacional)',
+                'alert-trip-success': 'Viaje solicitado con éxito. Una conductora estará contigo en breve.',
+                'alert-schedule-later': 'Opción de reserva para más tarde seleccionada.',
+                'alert-schedule-success': 'Viaje reservado con éxito.',
+                'metrics-headline': 'Seguridad y Empoderamiento: Somos el servicio de taxi más seguro de Perú con conductoras mujeres, garantizando al 100% tu tranquilidad y la de tus seres queridos.',
+                'metrics-districts': 'distritos de Lima',
+                'metrics-completed-trips': 'viajes completados',
+                'metrics-women-trust': '+ mujeres peruanas confían en nosotras',
+                'metrics-expansion': 'Próximamente Provincia',
+                'metrics-women-trust-count': '200K',
+                'metrics-completed-trips-count': '5K+',
+                'metrics-districts-count': '43',
+                'news-tag': 'Noticias',
+                'news-headline': 'Ahora en Go Ladies',
+                'news-tag-main': 'Impacto Social',
+                'news-date-main': '01 de Agosto',
+                'news-title-main': 'Go Ladies celebra el hito de 150K mujeres peruanas transportadas con seguridad y lanza campaña de empoderamiento.',
+                'news-tag-side1': 'Seguridad',
+                'news-date-side1': '23 de Julio',
+                'news-title-side1': 'Go Ladies integra verificación biométrica para conductoras, reforzando la seguridad de cada viaje.',
+                'news-tag-side2': 'Expansión',
+                'news-date-side2': '11 de Julio',
+                'news-title-side2': 'Go Ladies anuncia su llegada a Cusco, marcando su primera incursión fuera de Lima.',
+                'news-tag-side3': 'Comunidad',
+                'news-date-side3': '09 de Junio',
+                'news-title-side3': 'Alianza con el Ministerio de la Mujer para programa de capacitación de nuevas conductoras.'
+            },
+            'en': {
+                'title': 'Go Ladies - Safe Rides with Women Drivers',
+                'alert-button': 'Accept',
+                'nav-ride': 'Ride',
+                'nav-drive': 'Become a driver',
+                'nav-business': 'Business',
+                'nav-about-us': 'About us',
+                'about-us-about-us': 'About us',
+                'about-us-what-we-offer': 'What we offer',
+                'about-us-how-it-works': 'How it works',
+                'about-us-press-room': 'Press room',
+                'about-us-blog': 'Blog',
+                'about-us-work-with-us': 'Work with us',
+                'city': 'Lima, PE',
+                'change-city': 'Change city',
+                'hero-title': 'Request a ride now or schedule for later',
+                'hero-subtitle': 'Add your trip details, hop on, and head to your destination.',
+                'pickup-placeholder': 'Enter a pickup location',
+                'destination-placeholder': 'Enter a destination',
+                'see-prices-button': 'See prices',
+                'schedule-later-button': 'Schedule for later',
+                'metrics-headline': 'Safety and Empowerment: We are the safest taxi service in Peru with women drivers, guaranteeing 100% peace of mind for you and your loved ones.',
+                'metrics-districts': 'districts of Lima',
+                'metrics-completed-trips': '+ completed trips', // MODIFICADO
+                'metrics-women-trust': '+ Peruvian women trust us', // MODIFICADO
+                'metrics-expansion': 'Coming Soon to Provinces',
+                'metrics-women-trust-count': '200K', // MODIFICADO (sin '+')
+                'metrics-completed-trips-count': '5K', // MODIFICADO (sin '+')
+                'metrics-districts-count': '43',
+                'news-tag': 'News',
+                'news-headline': 'Now on Go Ladies',
+                'news-tag-main': 'Social Impact',
+                'news-date-main': 'August 01',
+                'news-title-main': 'Go Ladies celebrates the milestone of 150K Peruvian women transported safely and launches empowerment campaign.',
+                'news-tag-side1': 'Security',
+                'news-date-side1': 'July 23',
+                'news-title-side1': 'Go Ladies integrates biometric verification for drivers, reinforcing the safety of every trip.',
+                'news-tag-side2': 'Expansion',
+                'news-date-side2': 'July 11',
+                'news-title-side2': 'Go Ladies announces its arrival in Cusco, marking its first foray outside Lima.',
+                'news-tag-side3': 'Community',
+                'news-date-side3': 'June 09',
+                'news-title-side3': 'Alliance with the Ministry of Women for training program for new drivers.'
+            }
+        };
+
+        let currentLang = localStorage.getItem('lang') || 'es';
+
+        // Function to get translation for a given key
+        function getTranslation(key) {
+            return translations[currentLang][key];
+        }
+
+        // Function to show custom message box (replacement for alert)
+        function showFeedback(message) {
+            const messageBox = document.getElementById('message-box');
+            const messageText = document.getElementById('message-text');
+            messageText.textContent = message;
+            messageBox.style.display = 'flex';
+        }
+
+        // Function to apply translations
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('lang', lang);
+            document.querySelectorAll('[data-lang]').forEach(element => {
+                const key = element.getAttribute('data-lang');
+                element.innerHTML = translations[lang][key]; // Use innerHTML for <br> tags
+            });
+            document.querySelectorAll('[data-lang-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-lang-placeholder');
+                element.placeholder = translations[lang][key];
+            });
+            document.getElementById('current-lang-text').textContent = lang.toUpperCase();
+            document.title = translations[lang]['title'];
+        }
+
+        // Initial language setting on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            setLanguage(currentLang);
+        });
+
+        // Hamburger menu toggle for mobile
+        document.getElementById('menu-toggle').addEventListener('click', function () {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Toggle dropdown menu for "About us" on desktop
+        const aboutUsToggle = document.getElementById('about-us-toggle');
+        const aboutUsMenu = document.getElementById('about-us-menu');
+        const aboutUsIcon = document.getElementById('about-us-icon');
+
+        aboutUsToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            aboutUsMenu.classList.toggle('hidden');
+            aboutUsIcon.classList.toggle('rotate-180');
+        });
+
+        // Toggle dropdown menu for Language on desktop
+        const languageToggle = document.getElementById('language-toggle');
+        const languageMenu = document.getElementById('language-menu');
+        const languageIcon = document.getElementById('language-icon');
+
+        languageToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            languageMenu.classList.toggle('hidden');
+            languageIcon.classList.toggle('rotate-180');
+        });
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', (event) => {
+            if (!aboutUsToggle.contains(event.target) && !aboutUsMenu.contains(event.target)) {
+                aboutUsMenu.classList.add('hidden');
+                aboutUsIcon.classList.remove('rotate-180');
+            }
+            if (!languageToggle.contains(event.target) && !languageMenu.contains(event.target)) {
+                languageMenu.classList.add('hidden');
+                languageIcon.classList.remove('rotate-180');
+            }
+        });
+
+        // Mobile dropdown for "About us"
+        document.getElementById('mobile-about-us-toggle').addEventListener('click', function () {
+            const menu = document.getElementById('mobile-about-us-menu');
+            const icon = this.querySelector('i');
+            menu.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        });
+
+        // FAQ accordion functionality
+        document.querySelectorAll('.toggle-faq').forEach(button => {
+            button.addEventListener('click', () => {
+                const content = button.nextElementSibling;
+                const icon = button.querySelector('i');
+
+                if (content.classList.contains('hidden')) {
+                    content.classList.remove('hidden');
+                    icon.classList.add('rotate-180');
+                } else {
+                    content.classList.add('hidden');
+                    icon.classList.remove('rotate-180');
+                }
+            });
+        });
+
+        // --- Autocomplete for Lima addresses ---
+
+        // List of sample addresses in Lima to simulate a real API
+        const sampleAddresses = [
+            "Jr Los Diamantes 2284, Urb San Carlos, San Juan de Lurigancho",
+            "Av. Arequipa 3330, San Isidro",
+            "Jr. Puno 111, Cercado de Lima",
+            "Av. Jose Pardo 120, Miraflores",
+            "Av. El Polo 1085, Santiago de Surco",
+            "Calle Bolognesi 301, Barranco",
+            "Av. La Paz 505, Miraflores",
+            "Av. Javier Prado Este 2505, La Molina",
+            "Jr. Gamarra 123, La Victoria",
+            "Av. Brasil 3150, Magdalena del Mar",
+            "Av. Universitaria 1201, San Miguel",
+            "Calle Capón 230, Cercado de Lima",
+            "Av. Angamos Oeste 1300, Surquillo",
+            "Av. Alfredo Benavides 1900, Miraflores",
+            "Calle 1 de Mayo 450, Chorrillos",
+            "Av. La Marina 2500, San Miguel"
+        ].sort();
+
+        const partidaInput = document.getElementById('ubicacion-partida');
+        const destinoInput = document.getElementById('ubicacion-destino');
+        const partidaList = document.getElementById('autocomplete-partida');
+        const destinoList = document.getElementById('autocomplete-destino');
+
+        function setupAutocomplete(inputElement, listElement) {
+            inputElement.addEventListener('input', () => {
+                const query = inputElement.value.toLowerCase();
+                listElement.innerHTML = '';
+                if (query.length > 2) { // Start suggesting after 3 characters
+                    const filteredAddresses = sampleAddresses.filter(address =>
+                        address.toLowerCase().includes(query)
+                    );
+                    if (filteredAddresses.length > 0) {
+                        filteredAddresses.forEach(address => {
+                            const suggestionDiv = document.createElement('div');
+                            suggestionDiv.textContent = address;
+                            suggestionDiv.addEventListener('mousedown', (event) => {
+                                event.preventDefault(); // Prevents input from losing focus
+                                inputElement.value = address;
+                                listElement.style.display = 'none';
+                            });
+                            listElement.appendChild(suggestionDiv);
+                        });
+                        listElement.style.display = 'block';
+                    } else {
+                        listElement.style.display = 'none';
+                    }
+                } else {
+                    listElement.style.display = 'none';
+                }
+            });
+
+            // Hide list when input loses focus
+            inputElement.addEventListener('blur', () => {
+                setTimeout(() => listElement.style.display = 'none', 150);
+            });
+
+            // Show list when input is focused and has value
+            inputElement.addEventListener('focus', () => {
+                if (inputElement.value.length > 2) {
+                    const query = inputElement.value.toLowerCase();
+                    const filteredAddresses = sampleAddresses.filter(address =>
+                        address.toLowerCase().includes(query)
+                    );
+                    if (filteredAddresses.length > 0) {
+                        listElement.style.display = 'block';
+                    }
+                }
+            });
+        }
+
+        setupAutocomplete(partidaInput, partidaList);
+        setupAutocomplete(destinoInput, destinoList);
+    </script>
+
+</body>
+
+</html>
